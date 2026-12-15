@@ -15,7 +15,7 @@
 | คำสั่งรันเคสทั้งหมด | `powershell -ExecutionPolicy Bypass -File scripts\run_cases.ps1` |
 | คำสั่งรันเดี่ยว | `python -m src.cli --idss 8 --vp=-4 --vdd 15 --rd 2 --rs 1 --vgs=-2` |
 | ชุดทดสอบอัตโนมัติ | `python -m unittest discover -s tests -v` → **40 tests OK** |
-| Commit ที่รัน | ดู `git rev-parse HEAD` (ทุกเคสด้านล่างรันหลัง commit สุดท้ายของรอบแก้ไข) |
+| Commit ที่รัน | `184dde0` (`fix: harden solver, bound curve points and flag cutoff from review`) |
 
 ## 2) ตารางผลการทดสอบ
 
