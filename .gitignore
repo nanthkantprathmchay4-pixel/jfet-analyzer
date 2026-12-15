@@ -15,4 +15,7 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
+# OpenCode / Superpowers scratch (plan ledger)
+.superpowers/
+
 # NOTE: outputs/*.png is committed on purpose — the transfer curve is lab evidence.
