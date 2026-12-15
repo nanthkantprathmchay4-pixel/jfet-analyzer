@@ -4,6 +4,12 @@
 
 เขียนด้วย Python ล้วน (standard library + matplotlib) — ไม่มีเว็บ ไม่มี GUI ไม่มี SPICE
 
+## กราฟ Transfer Characteristic
+
+![N-channel JFET Transfer Characteristic (Shockley) พร้อมจุด Q](outputs/transfer_curve.png)
+
+กราฟตัวอย่าง: `IDSS = 8 mA`, `VP = −4 V` — จุด **Q** คือจุดทำงาน Self-Bias (`VGSQ = −2.000 V`, `IDQ = 2.000 mA`) จากวงจร `VDD = 15 V`, `RD = 2 kΩ`, `RS = 1 kΩ` (ไฟล์รูปที่โปรแกรมบันทึกไว้ที่ `outputs/transfer_curve.png`)
+
 ## Requirements
 
 - Python 3.15 (ทดสอบกับ 3.15.2)
