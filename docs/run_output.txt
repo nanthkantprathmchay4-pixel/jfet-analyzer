@@ -1,0 +1,179 @@
+﻿=== jfet-analyzer real runs (Python 3.15.2, matplotlib 3.11.2) ===
+
+### J1: python -m src.cli --idss 8 --vp=-4 --vdd 15 --rd 2 --rs 1 --vgs=-0
+
+--- Transfer Characteristic (Shockley) ---
+  VGS (V)      ID (mA)
+    -4.00        0.000
+    -3.50        0.125
+    -3.00        0.500
+    -2.50        1.125
+    -2.00        2.000
+    -1.50        3.125
+    -1.00        4.500
+    -0.50        6.125
+     0.00        8.000
+
+--- Q-point (Self-Bias) ---
+  IDQ  = 2.000 mA
+  VGSQ = -2.000 V
+  VDSQ = 9.000 V
+
+--- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
+  ID = 2.000 mA   (ยอมรับ: VGS = -2.000 V อยู่ในช่วง [-4.000, 0])
+  ID = 8.000 mA   (ปฏิเสธ: VGS = -8.000 V อยู่นอกช่วง [-4.000, 0])
+
+STATUS: VALID (Saturation)
+
+บันทึกกราฟ: outputs\transfer_curve.png
+exit_code = 0
+
+### J2: python -m src.cli --idss 8 --vp=-4 --vdd 15 --rd 2 --rs 1 --vgs=-4
+
+--- Transfer Characteristic (Shockley) ---
+  VGS (V)      ID (mA)
+    -4.00        0.000
+    -3.50        0.125
+    -3.00        0.500
+    -2.50        1.125
+    -2.00        2.000
+    -1.50        3.125
+    -1.00        4.500
+    -0.50        6.125
+     0.00        8.000
+
+--- Q-point (Self-Bias) ---
+  IDQ  = 2.000 mA
+  VGSQ = -2.000 V
+  VDSQ = 9.000 V
+
+--- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
+  ID = 2.000 mA   (ยอมรับ: VGS = -2.000 V อยู่ในช่วง [-4.000, 0])
+  ID = 8.000 mA   (ปฏิเสธ: VGS = -8.000 V อยู่นอกช่วง [-4.000, 0])
+
+STATUS: VALID (Saturation)
+
+บันทึกกราฟ: outputs\transfer_curve.png
+exit_code = 0
+
+### J3: python -m src.cli --idss 8 --vp=-4 --vdd 15 --rd 2 --rs 1 --vgs=-2
+
+--- Transfer Characteristic (Shockley) ---
+  VGS (V)      ID (mA)
+    -4.00        0.000
+    -3.50        0.125
+    -3.00        0.500
+    -2.50        1.125
+    -2.00        2.000
+    -1.50        3.125
+    -1.00        4.500
+    -0.50        6.125
+     0.00        8.000
+
+--- Q-point (Self-Bias) ---
+  IDQ  = 2.000 mA
+  VGSQ = -2.000 V
+  VDSQ = 9.000 V
+
+--- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
+  ID = 2.000 mA   (ยอมรับ: VGS = -2.000 V อยู่ในช่วง [-4.000, 0])
+  ID = 8.000 mA   (ปฏิเสธ: VGS = -8.000 V อยู่นอกช่วง [-4.000, 0])
+
+STATUS: VALID (Saturation)
+
+บันทึกกราฟ: outputs\transfer_curve.png
+exit_code = 0
+
+### J4: python -m src.cli --idss 8 --vp=-4 --vdd 15 --rd 2 --rs 1
+
+--- Transfer Characteristic (Shockley) ---
+  VGS (V)      ID (mA)
+    -4.00        0.000
+    -3.50        0.125
+    -3.00        0.500
+    -2.50        1.125
+    -2.00        2.000
+    -1.50        3.125
+    -1.00        4.500
+    -0.50        6.125
+     0.00        8.000
+
+--- Q-point (Self-Bias) ---
+  IDQ  = 2.000 mA
+  VGSQ = -2.000 V
+  VDSQ = 9.000 V
+
+--- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
+  ID = 2.000 mA   (ยอมรับ: VGS = -2.000 V อยู่ในช่วง [-4.000, 0])
+  ID = 8.000 mA   (ปฏิเสธ: VGS = -8.000 V อยู่นอกช่วง [-4.000, 0])
+
+STATUS: VALID (Saturation)
+
+บันทึกกราฟ: outputs\transfer_curve.png
+exit_code = 0
+
+### J5: python -m src.cli --idss 8 --vp=-4 --vdd 6  --rd 2 --rs 1
+
+--- Transfer Characteristic (Shockley) ---
+  VGS (V)      ID (mA)
+    -4.00        0.000
+    -3.50        0.125
+    -3.00        0.500
+    -2.50        1.125
+    -2.00        2.000
+    -1.50        3.125
+    -1.00        4.500
+    -0.50        6.125
+     0.00        8.000
+
+--- Q-point (Self-Bias) ---
+  IDQ  = 2.000 mA
+  VGSQ = -2.000 V
+  VDSQ = 0.000 V
+
+--- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
+  ID = 2.000 mA   (ยอมรับ: VGS = -2.000 V อยู่ในช่วง [-4.000, 0])
+  ID = 8.000 mA   (ปฏิเสธ: VGS = -8.000 V อยู่นอกช่วง [-4.000, 0])
+
+STATUS: WARNING
+WARNING: ไม่ผ่านเงื่อนไข Saturation: ต้องมี VDS >= 2.000 V แต่ได้ VDS = 0.000 V (แบบจำลอง Shockley ไม่ครอบคลุมกรณีนี้)
+
+บันทึกกราฟ: outputs\transfer_curve.png
+exit_code = 0
+
+### J6a: python -m src.cli --idss 8 --vp 4  --vdd 15 --rd 2 --rs 1
+ข้อผิดพลาด: VP ต้องติดลบ (N-channel JFET)
+exit_code = 2
+
+### J6b: python -m src.cli --idss 8 --vp=-4 --vdd 15 --rd 2 --rs 1 --vgs 1
+ข้อผิดพลาด: VGS > 0 อยู่นอกขอบเขตแบบจำลอง
+exit_code = 2
+
+### X1: python -m src.cli --idss 8 --vp=-4 --vdd 15 --rd 2 --rs 0
+
+--- Transfer Characteristic (Shockley) ---
+  VGS (V)      ID (mA)
+    -4.00        0.000
+    -3.50        0.125
+    -3.00        0.500
+    -2.50        1.125
+    -2.00        2.000
+    -1.50        3.125
+    -1.00        4.500
+    -0.50        6.125
+     0.00        8.000
+
+--- Q-point (Self-Bias) ---
+  IDQ  = 8.000 mA
+  VGSQ = 0.000 V
+  VDSQ = -1.000 V
+
+--- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
+  ID = 8.000 mA   (ยอมรับ: VGS = 0.000 V อยู่ในช่วง [-4.000, 0])
+
+STATUS: WARNING
+WARNING: VDS ติดลบ (-1.000 V) — จุดทำงานนี้เป็นไปไม่ได้ทางฟิสิกส์
+WARNING: ไม่ผ่านเงื่อนไข Saturation: ต้องมี VDS >= 4.000 V แต่ได้ VDS = -1.000 V (แบบจำลอง Shockley ไม่ครอบคลุมกรณีนี้)
+
+บันทึกกราฟ: outputs\transfer_curve.png
+exit_code = 0

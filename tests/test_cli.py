@@ -63,6 +63,12 @@ class TestCli(unittest.TestCase):
             finally:
                 os.chdir(previous)
 
+    def test_zero_volts_is_not_negative_zero(self):  # X1 (real run found -0.000)
+        code, out = run(["--idss", "8", "--vp=-4", "--vdd", "15", "--rd", "2", "--rs", "0"])
+        self.assertEqual(code, 0)
+        self.assertIn("VGSQ = 0.000 V", out)
+        self.assertNotIn("-0.000", out)
+
 
 if __name__ == "__main__":
     unittest.main()

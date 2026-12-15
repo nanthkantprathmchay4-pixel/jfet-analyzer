@@ -11,6 +11,13 @@ from .self_bias import REGION_VALID, BiasResult, solve_self_bias
 from .validate import InputError, parse_inputs
 
 
+def _fmt3(value: float) -> str:
+    """ทศนิยม 3 ตำแหน่ง และไม่แสดง -0.000"""
+    if abs(value) < 5e-4:
+        return "0.000"
+    return f"{value:.3f}"
+
+
 def format_table(rows: list[tuple[float, float]]) -> list[str]:
     """บรรทัดตาราง VGS -> ID"""
     lines = ["", "--- Transfer Characteristic (Shockley) ---", "  VGS (V)      ID (mA)"]
@@ -23,9 +30,9 @@ def format_result(result: BiasResult, vp_v: float, rs_kohm: float) -> list[str]:
     lines = [
         "",
         "--- Q-point (Self-Bias) ---",
-        f"  IDQ  = {result.idq_ma:.3f} mA",
-        f"  VGSQ = {result.vgsq_v:.3f} V",
-        f"  VDSQ = {result.vdsq_v:.3f} V",
+        f"  IDQ  = {_fmt3(result.idq_ma)} mA",
+        f"  VGSQ = {_fmt3(result.vgsq_v)} V",
+        f"  VDSQ = {_fmt3(result.vdsq_v)} V",
     ]
     if result.roots_ma:
         lines += ["", "--- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---"]
@@ -33,12 +40,12 @@ def format_result(result: BiasResult, vp_v: float, rs_kohm: float) -> list[str]:
             vgs_v = -id_ma * rs_kohm
             in_range = vp_v - 1e-9 <= vgs_v <= 1e-9
             if in_range and abs(id_ma - result.idq_ma) < 1e-9:
-                reason = f"ยอมรับ: VGS = {vgs_v:.3f} V อยู่ในช่วง [{vp_v:.3f}, 0]"
+                reason = f"ยอมรับ: VGS = {_fmt3(vgs_v)} V อยู่ในช่วง [{_fmt3(vp_v)}, 0]"
             elif not in_range:
-                reason = f"ปฏิเสธ: VGS = {vgs_v:.3f} V อยู่นอกช่วง [{vp_v:.3f}, 0]"
+                reason = f"ปฏิเสธ: VGS = {_fmt3(vgs_v)} V อยู่นอกช่วง [{_fmt3(vp_v)}, 0]"
             else:
                 reason = "ปฏิเสธ: ไม่ใช่รากที่สอดคล้องกับ IDQ"
-            lines.append(f"  ID = {id_ma:.3f} mA   ({reason})")
+            lines.append(f"  ID = {_fmt3(id_ma)} mA   ({reason})")
     lines += ["", f"STATUS: {result.region}"]
     lines += [f"WARNING: {message}" for message in result.messages]
     return lines
