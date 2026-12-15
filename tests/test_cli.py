@@ -1,0 +1,53 @@
+# tests/test_cli.py
+import contextlib
+import io
+import unittest
+
+from src.cli import main
+
+
+def run(argv):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = main(argv)
+    return code, out.getvalue() + err.getvalue()
+
+
+BASE = ["--idss", "8", "--vp", "-4", "--vdd", "15", "--rd", "2", "--rs", "1"]
+
+
+class TestCli(unittest.TestCase):
+    def test_j4_prints_q_point_and_valid(self):  # AC-04 / AC-08
+        code, out = run(BASE + ["--vgs", "-2"])
+        self.assertEqual(code, 0)
+        self.assertIn("2.000", out)
+        self.assertIn("-2.000", out)
+        self.assertIn("9.000", out)
+        self.assertIn("VALID", out)
+
+    def test_j5_prints_numbers_plus_warning(self):  # AC-05
+        code, out = run(["--idss", "8", "--vp", "-4", "--vdd", "6", "--rd", "2", "--rs", "1"])
+        self.assertEqual(code, 0)
+        self.assertIn("0.000", out)
+        self.assertIn("WARNING", out)
+        self.assertIn("Saturation", out)
+
+    def test_invalid_vp_exits_2_with_thai_message(self):  # AC-06
+        code, out = run(["--idss", "8", "--vp", "4", "--vdd", "15", "--rd", "2", "--rs", "1"])
+        self.assertEqual(code, 2)
+        self.assertIn("VP ต้องติดลบ", out)
+        self.assertNotIn("Traceback", out)
+
+    def test_offgrid_vgs_appears_in_table(self):  # Review Focus 3
+        code, out = run(BASE + ["--vgs", "-2.37"])
+        self.assertEqual(code, 0)
+        self.assertIn("-2.37", out)
+
+    def test_three_decimals_everywhere(self):  # NFR-04
+        _, out = run(BASE)
+        self.assertIn("2.000", out)
+        self.assertIn("9.000", out)
+
+
+if __name__ == "__main__":
+    unittest.main()
