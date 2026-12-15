@@ -34,6 +34,17 @@ class TestTransferCurve(unittest.TestCase):
         vgs_values = [v for v, _ in curve]
         self.assertEqual(vgs_values, sorted(vgs_values))
 
+    def test_huge_vp_is_bounded(self):  # review C1: ไม่ให้สร้างจุดกราฟจนหน่วยความจำหมด
+        self.assertLessEqual(len(transfer_curve(8.0, -1e7)), 2001)
+
+    def test_tiny_vp_still_has_enough_points(self):  # review M13
+        self.assertGreaterEqual(len(transfer_curve(8.0, -0.001)), 40)
+
+    def test_table_includes_endpoints_when_vp_off_grid(self):  # review I6
+        endpoint_values = [round(v, 6) for v, _ in table_rows(8.0, -0.2)]
+        self.assertIn(-0.2, endpoint_values)
+        self.assertIn(0.0, endpoint_values)
+
     def test_table_has_every_half_volt_and_offsets(self):  # Review Focus 3
         rows = table_rows(8.0, -4.0, extra_vgs=-2.37)
         vgs_values = [round(v, 6) for v, _ in rows]

@@ -19,10 +19,14 @@ def transfer_current(idss_ma: float, vp_v: float, vgs_v: float) -> float:
 
 
 def transfer_curve(idss_ma: float, vp_v: float, step_v: float = 0.1) -> list[tuple[float, float]]:
-    """ชุดข้อมูล (VGS, ID) จาก VP ถึง 0 V — มีจุดปลายทั้งสองเสมอ"""
+    """ชุดข้อมูล (VGS, ID) จาก VP ถึง 0 V — มีจุดปลายทั้งสองเสมอ
+
+    จำนวนช่วงถูกจำกัดที่ 40..2000 เพื่อกันหน่วยความจำหมดเมื่อ |VP| ใหญ่มาก
+    และยังได้เส้นโค้งเรียบพอเมื่อ |VP| เล็กมาก
+    """
     if step_v <= 0:
         raise ValueError("step_v ต้องมากกว่า 0")
-    segments = max(1, int(round(abs(vp_v) / step_v)))
+    segments = min(2000, max(40, int(round(abs(vp_v) / step_v))))
     points: list[tuple[float, float]] = []
     for index in range(segments + 1):
         vgs_v = vp_v * (1.0 - index / segments)  # ลดการสะสม float drift
@@ -46,7 +50,11 @@ def table_rows(
         for vgs_v, id_ma in transfer_curve(idss_ma, vp_v)
         if abs(vgs_v / step_v - round(vgs_v / step_v)) < 1e-9
     ]
+    # ต้องเห็นจุดปลายทั้งสองของช่วงเสมอ แม้ VP จะไม่อยู่บนกริด step_v
+    for endpoint in (vp_v, 0.0):
+        if not any(abs(endpoint - vgs) < 1e-9 for vgs, _ in rows):
+            rows.append((endpoint, transfer_current(idss_ma, vp_v, endpoint)))
     if extra_vgs is not None and not any(abs(extra_vgs - vgs) < 1e-9 for vgs, _ in rows):
         rows.append((extra_vgs, transfer_current(idss_ma, vp_v, extra_vgs)))
-        rows.sort(key=lambda row: row[0])
+    rows.sort(key=lambda row: row[0])
     return rows

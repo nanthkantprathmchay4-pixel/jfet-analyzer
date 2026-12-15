@@ -16,7 +16,8 @@ $cases = @(
     @{ id = "J5";  args = "--idss 8 --vp=-4 --vdd 6  --rd 2 --rs 1" },
     @{ id = "J6a"; args = "--idss 8 --vp 4  --vdd 15 --rd 2 --rs 1" },
     @{ id = "J6b"; args = "--idss 8 --vp=-4 --vdd 15 --rd 2 --rs 1 --vgs 1" },
-    @{ id = "X1";  args = "--idss 8 --vp=-4 --vdd 15 --rd 2 --rs 0" }
+    @{ id = "X1";  args = "--idss 8 --vp=-4 --vdd 15 --rd 2 --rs 0" },
+    @{ id = "J7";  args = "--idss 8 --vp -4 --vdd 15 --rd 2 --rs 1" }
 )
 
 foreach ($case in $cases) {

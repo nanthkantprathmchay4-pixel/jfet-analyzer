@@ -69,6 +69,26 @@ class TestCli(unittest.TestCase):
         self.assertIn("VGSQ = 0.000 V", out)
         self.assertNotIn("-0.000", out)
 
+    def test_vgs_point_reports_cutoff_status(self):  # review I5 / AC-02
+        code, out = run(BASE + ["--vgs", "-4"])
+        self.assertEqual(code, 0)
+        self.assertIn("CUTOFF", out)
+
+    def test_tiny_vp_table_not_empty(self):  # review I6
+        code, out = run(["--idss", "8", "--vp=-0.2", "--vdd", "15", "--rd", "2", "--rs", "1"])
+        self.assertEqual(code, 0)
+        self.assertIn("-0.20", out)
+
+    def test_tiny_negative_vds_is_not_called_negative(self):  # review M9
+        code, out = run(["--idss", "8", "--vp=-4", "--vdd", "5.9999", "--rd", "2", "--rs", "1"])
+        self.assertEqual(code, 0)
+        self.assertNotIn("ติดลบ", out)
+        self.assertIn("Saturation", out)
+
+    def test_space_form_negative_values(self):  # Review Focus 1 at CLI level
+        code, _ = run(["--idss", "8", "--vp", "-4", "--vdd", "15", "--rd", "2", "--rs", "1"])
+        self.assertEqual(code, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

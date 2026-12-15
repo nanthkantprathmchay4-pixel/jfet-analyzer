@@ -242,7 +242,7 @@ Expected: FAIL — `No module named 'src.self_bias'`
 
 - [ ] **Step 3: เขียน `src/self_bias.py` ให้น้อยที่สุดที่ผ่าน**
 
-แก้สมการ `ID = IDSS(1 - VGS/VP)²` กับ `VGS = -ID·RS` ให้อยู่ในรูป `a·x² + b·x + c = 0` โดย `x = ID (mA)`, `a = IDSS·RS²/VP²`, `b = 2·IDSS·RS/VP - 1`, `c = IDSS`. กรณี `RS == 0` คืน `x = IDSS` ตรง ๆ (ไม่แก้สมการ). กรองรากด้วย `VP <= VGS <= 0` (tolerance `1e-9`) — ถ้าไม่มีรากให้ใช้ `REGION_CUTOFF` + message (defensive: ตามการวิเคราะห์ไม่เกิดเมื่อ `RS > 0`). `VDS = VDD - ID·(RD + RS)`; ถ้า `VDS < 0` → `REGION_WARNING` + message "ติดลบ"; ถ้า `VDS < VGS - VP` → `REGION_WARNING` + message ที่ระบุค่าที่ต้องมี (`f"ต้องมี VDS >= {vgs - vp:.3f} V"`)
+แก้สมการ `ID = IDSS(1 - VGS/VP)²` กับ `VGS = -ID·RS` ด้วย **bisection** บนช่วง `ID ∈ [0, min(IDSS, |VP|/RS)]` (เทียบเท่า `VGS ∈ [VP, 0]`) 200 รอบ — ได้รากทางฟิสิกส์เสมอ ไม่มี catastrophic cancellation และไม่ต้องเลือกรากภายหลัง. กรณี `RS == 0` คืน `x = IDSS` ตรง ๆ. ป้องกัน overflow ของ residual ด้วย guard `|ratio| > 1e150`. `IDQ <= 1e-6·IDSS` → `REGION_CUTOFF` + message "IDQ ≈ 0". `VDS = VDD - ID·(RD + RS)`; ถ้า `VDS < -5e-4` → `REGION_WARNING` + message "ติดลบ"; ถ้า `VDS < VGS - VP` → `REGION_WARNING` + message ที่ระบุค่าที่ต้องมี (`f"ต้องมี VDS >= {vgs - vp:.3f} V"`)
 
 - [ ] **Step 4: รัน test ให้ผ่าน**
 

@@ -1,11 +1,11 @@
-"""CLI: ประกอบทุกส่วนแล้วพิมพ์ผลลัพธ์ (Task 5 จะเติมการบันทึกกราฟ)"""
+"""CLI: ประกอบทุกส่วนแล้วพิมพ์ผลลัพธ์และบันทึกกราฟ"""
 
 from __future__ import annotations
 
 import sys
 from typing import Sequence
 
-from .jfet_model import table_rows, transfer_curve
+from .jfet_model import table_rows, transfer_curve, transfer_current
 from .plot import save_plot
 from .self_bias import REGION_VALID, BiasResult, solve_self_bias
 from .validate import InputError, parse_inputs
@@ -25,30 +25,37 @@ def format_table(rows: list[tuple[float, float]]) -> list[str]:
     return lines
 
 
-def format_result(result: BiasResult, vp_v: float, rs_kohm: float) -> list[str]:
-    """บรรทัดสรุป Q-point, รากที่เลือก และสถานะ"""
+def format_result(result: BiasResult, vp_v: float) -> list[str]:
+    """บรรทัดสรุป Q-point + สถานะ + ข้อความเตือน"""
     lines = [
         "",
         "--- Q-point (Self-Bias) ---",
         f"  IDQ  = {_fmt3(result.idq_ma)} mA",
         f"  VGSQ = {_fmt3(result.vgsq_v)} V",
         f"  VDSQ = {_fmt3(result.vdsq_v)} V",
+        "",
+        f"STATUS: {result.region}",
     ]
-    if result.roots_ma:
-        lines += ["", "--- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---"]
-        for id_ma in result.roots_ma:
-            vgs_v = -id_ma * rs_kohm
-            in_range = vp_v - 1e-9 <= vgs_v <= 1e-9
-            if in_range and abs(id_ma - result.idq_ma) < 1e-9:
-                reason = f"ยอมรับ: VGS = {_fmt3(vgs_v)} V อยู่ในช่วง [{_fmt3(vp_v)}, 0]"
-            elif not in_range:
-                reason = f"ปฏิเสธ: VGS = {_fmt3(vgs_v)} V อยู่นอกช่วง [{_fmt3(vp_v)}, 0]"
-            else:
-                reason = "ปฏิเสธ: ไม่ใช่รากที่สอดคล้องกับ IDQ"
-            lines.append(f"  ID = {_fmt3(id_ma)} mA   ({reason})")
-    lines += ["", f"STATUS: {result.region}"]
     lines += [f"WARNING: {message}" for message in result.messages]
     return lines
+
+
+def format_vgs_point(idss_ma: float, vp_v: float, vgs_v: float) -> list[str]:
+    """บรรทัดผลที่ VGS ที่ผู้ใช้ระบุ (--vgs) พร้อมสถานะของจุดนั้น"""
+    id_ma = transfer_current(idss_ma, vp_v, vgs_v)
+    if vgs_v <= vp_v:
+        status = "CUTOFF (VGS <= VP)"
+    elif id_ma <= 1e-9 * max(idss_ma, 1e-12):
+        status = "CUTOFF (ID ≈ 0)"
+    else:
+        status = "OK (อยู่ในช่วง VP ≤ VGS ≤ 0)"
+    return [
+        "",
+        "--- จุดที่ตรวจ (VGS) ---",
+        f"  VGS   = {_fmt3(vgs_v)} V",
+        f"  ID    = {_fmt3(id_ma)} mA",
+        f"  สถานะ: {status}",
+    ]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -68,7 +75,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
 
     rows = table_rows(params.idss_ma, params.vp_v, extra_vgs=params.vgs_v)
-    for line in format_table(rows) + format_result(result, params.vp_v, params.rs_kohm):
+    report = format_table(rows) + format_result(result, params.vp_v)
+    if params.vgs_v is not None:
+        report += format_vgs_point(params.idss_ma, params.vp_v, params.vgs_v)
+    for line in report:
         print(line)
 
     plot_path = save_plot(curve, result, params.vgs_v)

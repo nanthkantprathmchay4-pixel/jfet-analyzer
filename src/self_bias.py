@@ -1,7 +1,13 @@
 """หาจุดทำงาน (Q-point) ของวงจร N-channel JFET DC Self-Bias และตรวจย่านการทำงาน
 
-VGS = -ID*RS,  ID = IDSS*(1 - VGS/VP)^2  →  สมการกำลังสองในตัวแปร ID
-ต้องเลือกรากที่อยู่ในช่วงทางฟิสิกส์ VP <= VGS <= 0 เท่านั้น
+VGS = -ID*RS,  ID = IDSS*(1 - VGS/VP)^2
+
+แก้สมการด้วยวิธี bisection ในช่วง ID ∈ [0, IDSS]:
+    residual(ID) = ID - IDSS*(1 + ID*RS/VP)^2
+    residual(0) = -IDSS < 0  และ  residual(IDSS) >= 0  (เมื่อ VP < 0)
+ช่วงค้นหาถูกจำกัดที่ ID ∈ [0, IDSS] ซึ่งเทียบเท่า VGS ∈ [VP, 0]
+จึงได้รากทางฟิสิกส์เสมอ และไม่เกิด catastrophic cancellation
+แบบสูตรกำลังสองเมื่อ RS เล็กหรือ VP เล็กมาก
 """
 
 from __future__ import annotations
@@ -13,7 +19,9 @@ REGION_VALID = "VALID (Saturation)"
 REGION_WARNING = "WARNING"
 REGION_CUTOFF = "CUTOFF"
 
-_TOL = 1e-9
+# ถ้า IDQ ต่ำกว่าเศษส่วนนี้ของ IDSS ให้ถือว่าใกล้อิ่มตัวตัด (cutoff)
+_CUTOFF_FRACTION = 1e-6
+_BISECTION_ITERATIONS = 200
 
 
 @dataclass(frozen=True)
@@ -25,7 +33,6 @@ class BiasResult:
     vdsq_v: float
     region: str
     messages: list[str] = field(default_factory=list)
-    roots_ma: list[float] = field(default_factory=list)
 
 
 def solve_self_bias(
@@ -39,48 +46,67 @@ def solve_self_bias(
 
     หน่วย: mA, V, kΩ (mA × kΩ = V)
     """
-    roots_ma = _solve_roots(idss_ma, vp_v, rs_kohm)
-    physical = [x for x in roots_ma if -x * rs_kohm >= vp_v - _TOL and -x * rs_kohm <= _TOL]
-
-    messages: list[str] = []
-    if not physical:
-        # defensive: ตามการวิเคราะห์ วงจร Self-Bias (RS > 0) มีรากในช่วงนี้เสมอ
-        messages.append(
-            "ไม่พบรากที่อยู่ในช่วง VP <= VGS <= 0 — วงจรอยู่ในย่าน Cutoff ตามแบบจำลองนี้"
-        )
-        return BiasResult(0.0, 0.0, vdd_v, REGION_CUTOFF, messages, roots_ma)
-
-    idq_ma = physical[0]
+    idq_ma = _solve_id(idss_ma, vp_v, rs_kohm)
     vgsq_v = -idq_ma * rs_kohm
     vdsq_v = vdd_v - idq_ma * (rd_kohm + rs_kohm)
 
-    if vdsq_v < 0:
+    if not all(math.isfinite(v) for v in (idq_ma, vgsq_v, vdsq_v)):
+        messages = ["ผลคำนวณไม่เป็นจำนวนจำกัด — ตรวจสอบขนาดของ IDSS, VP, RD, RS อีกครั้ง"]
+        return BiasResult(idq_ma, vgsq_v, vdsq_v, REGION_WARNING, messages)
+
+    if idq_ma <= _CUTOFF_FRACTION * idss_ma:
+        return BiasResult(
+            idq_ma,
+            vgsq_v,
+            vdsq_v,
+            REGION_CUTOFF,
+            [f"IDQ ≈ 0 ({idq_ma:.3e} mA) — วงจรอยู่ในย่าน Cutoff ตามแบบจำลองนี้"],
+        )
+
+    messages: list[str] = []
+    if vdsq_v < -5e-4:
         messages.append(
-            f"VDS ติดลบ ({vdsq_v:.3f} V) — จุดทำงานนี้เป็นไปไม่ได้ทางฟิสิกส์"
+            f"VDS ติดลบ ({_fmt(vdsq_v)} V) — จุดทำงานนี้เป็นไปไม่ได้ทางฟิสิกส์"
         )
 
     vds_required_v = vgsq_v - vp_v
     if vdsq_v < vds_required_v:
         messages.append(
-            f"ไม่ผ่านเงื่อนไข Saturation: ต้องมี VDS >= {vds_required_v:.3f} V "
-            f"แต่ได้ VDS = {vdsq_v:.3f} V (แบบจำลอง Shockley ไม่ครอบคลุมกรณีนี้)"
+            f"ไม่ผ่านเงื่อนไข Saturation: ต้องมี VDS >= {_fmt(vds_required_v)} V "
+            f"แต่ได้ VDS = {_fmt(vdsq_v)} V (แบบจำลอง Shockley ไม่ครอบคลุมกรณีนี้)"
         )
 
     region = REGION_WARNING if messages else REGION_VALID
-    return BiasResult(idq_ma, vgsq_v, vdsq_v, region, messages, roots_ma)
+    return BiasResult(idq_ma, vgsq_v, vdsq_v, region, messages)
 
 
-def _solve_roots(idss_ma: float, vp_v: float, rs_kohm: float) -> list[float]:
-    """รากของสมการกำลังสอง (mA) เรียงจากน้อยไปมาก"""
-    if rs_kohm == 0:
-        return [idss_ma]
+def _solve_id(idss_ma: float, vp_v: float, rs_kohm: float) -> float:
+    """รากของสมการ Self-Bias (mA) จาก bisection
 
-    a = idss_ma * rs_kohm**2 / vp_v**2
-    b = 2.0 * idss_ma * rs_kohm / vp_v - 1.0
-    c = idss_ma
+    ช่วงค้นหา [0, min(IDSS, |VP|/RS)] ซึ่งรับประกันว่า residual เปลี่ยนเครื่องหมาย
+    เพราะที่ ID = |VP|/RS จะได้ VGS = VP (ID_shockley = 0) และที่ IDSS ได้ VGS = 0
+    """
+    if rs_kohm <= 0.0:
+        return idss_ma
 
-    discriminant = b * b - 4.0 * a * c
-    if discriminant < 0:
-        return []
-    root = math.sqrt(discriminant)
-    return sorted([(-b + root) / (2.0 * a), (-b - root) / (2.0 * a)])
+    upper = min(idss_ma, -vp_v / rs_kohm)
+    if upper <= 0.0 or not math.isfinite(upper):
+        upper = idss_ma
+
+    low, high = 0.0, upper
+    for _ in range(_BISECTION_ITERATIONS):
+        mid = 0.5 * (low + high)
+        ratio = 1.0 + mid * rs_kohm / vp_v
+        residual = -math.inf if abs(ratio) > 1e150 else mid - idss_ma * ratio * ratio
+        if residual < 0.0:
+            low = mid
+        else:
+            high = mid
+    return 0.5 * (low + high)
+
+
+def _fmt(value: float) -> str:
+    """ทศนิยม 3 ตำแหน่ง และไม่แสดง -0.000"""
+    if abs(value) < 5e-4:
+        return "0.000"
+    return f"{value:.3f}"

@@ -19,11 +19,12 @@
   VGSQ = -2.000 V
   VDSQ = 9.000 V
 
---- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
-  ID = 2.000 mA   (ยอมรับ: VGS = -2.000 V อยู่ในช่วง [-4.000, 0])
-  ID = 8.000 mA   (ปฏิเสธ: VGS = -8.000 V อยู่นอกช่วง [-4.000, 0])
-
 STATUS: VALID (Saturation)
+
+--- จุดที่ตรวจ (VGS) ---
+  VGS   = 0.000 V
+  ID    = 8.000 mA
+  สถานะ: OK (อยู่ในช่วง VP ≤ VGS ≤ 0)
 
 บันทึกกราฟ: outputs\transfer_curve.png
 exit_code = 0
@@ -47,11 +48,12 @@ exit_code = 0
   VGSQ = -2.000 V
   VDSQ = 9.000 V
 
---- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
-  ID = 2.000 mA   (ยอมรับ: VGS = -2.000 V อยู่ในช่วง [-4.000, 0])
-  ID = 8.000 mA   (ปฏิเสธ: VGS = -8.000 V อยู่นอกช่วง [-4.000, 0])
-
 STATUS: VALID (Saturation)
+
+--- จุดที่ตรวจ (VGS) ---
+  VGS   = -4.000 V
+  ID    = 0.000 mA
+  สถานะ: CUTOFF (VGS <= VP)
 
 บันทึกกราฟ: outputs\transfer_curve.png
 exit_code = 0
@@ -75,11 +77,12 @@ exit_code = 0
   VGSQ = -2.000 V
   VDSQ = 9.000 V
 
---- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
-  ID = 2.000 mA   (ยอมรับ: VGS = -2.000 V อยู่ในช่วง [-4.000, 0])
-  ID = 8.000 mA   (ปฏิเสธ: VGS = -8.000 V อยู่นอกช่วง [-4.000, 0])
-
 STATUS: VALID (Saturation)
+
+--- จุดที่ตรวจ (VGS) ---
+  VGS   = -2.000 V
+  ID    = 2.000 mA
+  สถานะ: OK (อยู่ในช่วง VP ≤ VGS ≤ 0)
 
 บันทึกกราฟ: outputs\transfer_curve.png
 exit_code = 0
@@ -102,10 +105,6 @@ exit_code = 0
   IDQ  = 2.000 mA
   VGSQ = -2.000 V
   VDSQ = 9.000 V
-
---- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
-  ID = 2.000 mA   (ยอมรับ: VGS = -2.000 V อยู่ในช่วง [-4.000, 0])
-  ID = 8.000 mA   (ปฏิเสธ: VGS = -8.000 V อยู่นอกช่วง [-4.000, 0])
 
 STATUS: VALID (Saturation)
 
@@ -130,10 +129,6 @@ exit_code = 0
   IDQ  = 2.000 mA
   VGSQ = -2.000 V
   VDSQ = 0.000 V
-
---- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
-  ID = 2.000 mA   (ยอมรับ: VGS = -2.000 V อยู่ในช่วง [-4.000, 0])
-  ID = 8.000 mA   (ปฏิเสธ: VGS = -8.000 V อยู่นอกช่วง [-4.000, 0])
 
 STATUS: WARNING
 WARNING: ไม่ผ่านเงื่อนไข Saturation: ต้องมี VDS >= 2.000 V แต่ได้ VDS = 0.000 V (แบบจำลอง Shockley ไม่ครอบคลุมกรณีนี้)
@@ -168,12 +163,33 @@ exit_code = 2
   VGSQ = 0.000 V
   VDSQ = -1.000 V
 
---- รากของสมการ (เลือกเฉพาะรากทางฟิสิกส์) ---
-  ID = 8.000 mA   (ยอมรับ: VGS = 0.000 V อยู่ในช่วง [-4.000, 0])
-
 STATUS: WARNING
 WARNING: VDS ติดลบ (-1.000 V) — จุดทำงานนี้เป็นไปไม่ได้ทางฟิสิกส์
 WARNING: ไม่ผ่านเงื่อนไข Saturation: ต้องมี VDS >= 4.000 V แต่ได้ VDS = -1.000 V (แบบจำลอง Shockley ไม่ครอบคลุมกรณีนี้)
+
+บันทึกกราฟ: outputs\transfer_curve.png
+exit_code = 0
+
+### J7: python -m src.cli --idss 8 --vp -4 --vdd 15 --rd 2 --rs 1
+
+--- Transfer Characteristic (Shockley) ---
+  VGS (V)      ID (mA)
+    -4.00        0.000
+    -3.50        0.125
+    -3.00        0.500
+    -2.50        1.125
+    -2.00        2.000
+    -1.50        3.125
+    -1.00        4.500
+    -0.50        6.125
+     0.00        8.000
+
+--- Q-point (Self-Bias) ---
+  IDQ  = 2.000 mA
+  VGSQ = -2.000 V
+  VDSQ = 9.000 V
+
+STATUS: VALID (Saturation)
 
 บันทึกกราฟ: outputs\transfer_curve.png
 exit_code = 0
