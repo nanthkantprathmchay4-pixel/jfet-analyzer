@@ -48,6 +48,21 @@ class TestCli(unittest.TestCase):
         self.assertIn("2.000", out)
         self.assertIn("9.000", out)
 
+    def test_writes_plot_file(self):  # AC-08 / Review Focus 5
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            previous = os.getcwd()
+            os.chdir(tmp)
+            try:
+                code, out = run(BASE)
+                self.assertEqual(code, 0)
+                self.assertTrue(os.path.isfile(os.path.join("outputs", "transfer_curve.png")))
+                self.assertIn("transfer_curve.png", out)
+            finally:
+                os.chdir(previous)
+
 
 if __name__ == "__main__":
     unittest.main()

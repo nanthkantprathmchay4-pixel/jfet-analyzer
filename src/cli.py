@@ -6,6 +6,7 @@ import sys
 from typing import Sequence
 
 from .jfet_model import table_rows, transfer_curve
+from .plot import save_plot
 from .self_bias import REGION_VALID, BiasResult, solve_self_bias
 from .validate import InputError, parse_inputs
 
@@ -62,6 +63,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     rows = table_rows(params.idss_ma, params.vp_v, extra_vgs=params.vgs_v)
     for line in format_table(rows) + format_result(result, params.vp_v, params.rs_kohm):
         print(line)
+
+    plot_path = save_plot(curve, result, params.vgs_v)
+    print(f"\nบันทึกกราฟ: {plot_path}")
     return 0
 
 
